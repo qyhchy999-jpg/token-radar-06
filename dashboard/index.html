@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Token Radar dashboard shell (entry radar-6, model radar-7).
+  Everything visible is rendered by app.js from ../data.js, which
+  main.ts writes beside this folder. Keeping the shell empty means
+  the page works from disk offline: one stylesheet, two local
+  scripts, no fetch and no build step. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Narrow screens scroll the board sideways rather than crushing
+    its columns, so ranks and ranges stay readable on a phone. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Radar: pre-token protocols ranked by fitted implied value</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- First in tab order so keyboard users can jump past the header
+    straight to the ranked board. -->
+  <a class="skip" href="#board">Skip to the board</a>
+  <!-- app.js renders here; aria-busy clears after the first render so
+    assistive tech never announces a half-built board. -->
+  <main id="board" tabindex="-1" aria-busy="true"></main>
+  <!-- Order matters: data.js defines the RADAR global, app.js reads it. -->
+  <script src="../data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

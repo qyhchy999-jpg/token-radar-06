@@ -1,0 +1,329 @@
+/* Token Radar board page (radar-6).
+   Presentation only: app.js builds every element from data.js, this
+   sheet decides layout and colour. Dark is the default because the
+   submission screenshots render in headless Chrome; a light palette
+   follows the reader's system preference. No remote fonts or images,
+   so the page is identical offline. */
+
+:root {
+  --bg: #0e1420;
+  --panel: #162032;
+  --panel-2: #1b2942;
+  --text: #e8eef7;
+  --muted: #9fb0c8;
+  --line: #2a3a55;
+  --accent: #6ea8fe;
+  --good: #4ade80;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --chip: #22314e;
+  --shadow: rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f7fb;
+    --panel: #ffffff;
+    --panel-2: #eef2f8;
+    --text: #16202e;
+    --muted: #5a6b82;
+    --line: #d6dee9;
+    --accent: #1d5fd6;
+    --good: #15803d;
+    --bad: #b91c1c;
+    --warn: #92400e;
+    --chip: #e4ebf5;
+    --shadow: rgba(22, 32, 46, 0.12);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* Skip link: hidden until focused, then pinned top-left. */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  padding: 8px 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+.skip:focus { left: 8px; top: 8px; }
+
+.shell { max-width: 1240px; margin: 0 auto; padding: 0 16px 48px; }
+
+/* Header stays one quiet line; the board is the product. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0 4px;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; }
+.mark { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--good); }
+.top-meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 12.5px; }
+
+/* Lede: one claim, one explanation, then evidence. */
+.lede h1 { margin: 6px 0; font-size: 24px; line-height: 1.2; }
+.lede > p { max-width: 1100px; margin: 0 0 10px; color: var(--muted); }
+
+/* Integrity strip: the 12-check summary in a single line; the full
+   list lives in the method panel so the cover leads with the table. */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin: 0 0 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 13px;
+}
+.strip b { color: var(--good); }
+.strip .dim { color: var(--muted); }
+
+/* KPI tiles: seven across on the cover, wrapping as width shrinks.
+   Values truncate rather than wrap so tile heights stay even. */
+.kpis { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 0 0 10px; }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+.kpi {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.kpi span { display: block; color: var(--muted); font-size: 12px; }
+.kpi b {
+  display: block;
+  overflow: hidden;
+  font-size: 19px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kpi .sub {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kpi.good b { color: var(--good); }
+
+/* Evidence: value, odds and age tables side by side on the cover. */
+.evidence {
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr 1fr;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+@media (max-width: 1000px) { .evidence { grid-template-columns: 1fr; } }
+.evidence .panel { margin: 0; }
+.evidence h2 { margin: 0 0 4px; font-size: 14px; }
+.evidence p { margin: 0 0 6px; }
+
+/* Panels and tables share one surface language everywhere. */
+.panel {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.panel > h2 { margin: 0 0 6px; font-size: 17px; }
+.panel > h3 { margin: 14px 0 4px; font-size: 14.5px; }
+.panel p { margin: 0 0 8px; }
+.sub { color: var(--muted); font-size: 12.5px; }
+.note {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* Wide tables scroll inside their panel instead of breaking layout. */
+.table-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+caption { padding: 0 0 6px; color: var(--muted); font-size: 12.5px; text-align: left; }
+th, td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+thead th { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+tbody tr { cursor: pointer; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover, tbody tr[data-selected="true"] { background: var(--panel-2); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num, th.num { text-align: right; }
+.pos { color: var(--good); }
+.neg { color: var(--bad); }
+table.small { font-size: 12.5px; }
+table.small th, table.small td { padding: 3px 8px; }
+
+/* Board rows: name block, implied-value bar, odds tag, verdict pill. */
+.name b { display: block; font-size: 13.5px; }
+.name .sub {
+  display: block;
+  max-width: 170px;
+  overflow: hidden;
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.board { font-size: 12.5px; }
+.board td, .board th { padding: 3px 6px; }
+.implied .bar { height: 5px; margin-bottom: 2px; overflow: hidden; border-radius: 3px; background: var(--chip); }
+.implied .bar i { display: block; height: 100%; background: var(--accent); }
+.tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--warn);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tag.g4 { color: var(--warn); }
+.tag.surv { color: var(--good); }
+.verdict { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+.verdict.farm { background: rgba(74, 222, 128, 0.16); color: var(--good); }
+.verdict.skip { background: rgba(248, 113, 113, 0.14); color: var(--bad); }
+.status { color: var(--muted); font-size: 12px; }
+
+/* Lane chips (accounting summary). */
+.lanes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.lane { padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--text); font-size: 12.5px; }
+.lane b { color: var(--accent); }
+
+/* Controls: search, filters, token-status tabs, row count. */
+.controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 0 0 8px; }
+.field { display: flex; flex-direction: column; gap: 3px; }
+.field label, .field > span { color: var(--muted); font-size: 12px; }
+.field input[type="search"], .field select {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.field input[type="search"] { width: 220px; }
+.tabs { display: flex; gap: 6px; }
+.tabs button, .button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.tabs button[aria-pressed="true"], .button.primary { border-color: var(--good); color: var(--good); }
+.count { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+.empty { padding: 24px 12px; text-align: center; }
+.empty h2 { margin: 0 0 6px; }
+
+/* Sandbox sliders: what-if controls, visually distinct readout. */
+.sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 800px) { .sliders { grid-template-columns: 1fr; } }
+.sliders input[type="range"] { width: 100%; }
+.sandbox-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Formula block and key-value tiles in the method panel. */
+.formula {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+.kv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 8px; }
+@media (max-width: 800px) { .kv { grid-template-columns: repeat(2, 1fr); } }
+.kv div { padding: 6px 9px; border-radius: 6px; background: var(--panel-2); }
+.kv span { display: block; color: var(--muted); font-size: 11.5px; }
+.kv b { font-size: 13.5px; }
+
+/* Self-check list: two columns, pass/fail colour on the label. */
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 800px) { .checks { grid-template-columns: 1fr; } }
+.checks li { font-size: 12.5px; }
+.checks li.pass b { color: var(--good); }
+.checks li.fail b { color: var(--bad); }
+.checks .sub { display: block; margin-left: 0; }
+
+/* Detail dialog: modal sheet, sections separated by hairlines. */
+dialog.detail {
+  width: min(880px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 18px 50px var(--shadow);
+}
+dialog.detail::backdrop { background: rgba(0, 0, 0, 0.55); }
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 0;
+}
+.detail-head h2 { margin: 2px 0 4px; font-size: 20px; }
+.detail-head .brand-name { color: var(--muted); font-size: 12.5px; }
+.detail-section { margin-top: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.detail-section:first-of-type { margin-top: 0; border-top: none; }
+.detail-section h3 { margin: 0 0 6px; font-size: 15px; }
+.close { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); }
+
+/* Odds equation grid and numbered farm steps inside the dialog. */
+.equation { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 16px; }
+@media (max-width: 700px) { .equation { grid-template-columns: 1fr; } }
+.equation div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.equation span { color: var(--muted); }
+.steps { margin: 0; padding-left: 20px; }
+.steps li { margin: 6px 0; }
+.steps .cost { display: block; color: var(--muted); font-size: 12.5px; }
+.decomp td:first-child { color: var(--muted); }
